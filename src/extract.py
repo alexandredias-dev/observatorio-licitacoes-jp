@@ -4,6 +4,7 @@ import requests
 import json
 from pathlib import Path
 from datetime import date, timedelta
+import argparse
 
 URL = "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao"
 
@@ -75,16 +76,23 @@ def gerar_janelas(inicio,fim):
 
     return janelas
 
+def ler_argumentos():
+        parser = argparse.ArgumentParser(description= "Extrai contratações do PNCP")
+        parser.add_argument("--inicio", type= date.fromisoformat, help="AAAA-MM-DD")
+        parser.add_argument("--fim", type= date.fromisoformat, help="AAAA-MM-DD")
+        return parser.parse_args()
+
 if __name__ == "__main__":
 
     pasta_raw = Path("data/raw")
     pasta_raw.mkdir(parents=True, exist_ok=True)
 
-    hoje = date.today()
-    inicio = hoje - timedelta(days=89)
+    args = ler_argumentos()
+    fim = args.fim or date.today()
+    inicio = args.inicio or fim - timedelta(days= 89)
 
     modalidades = [6, 8]
-    janelas = gerar_janelas(inicio, hoje)
+    janelas = gerar_janelas(inicio, fim)
 
     for data_inicial, data_final in janelas:
         for modalidade in modalidades:
