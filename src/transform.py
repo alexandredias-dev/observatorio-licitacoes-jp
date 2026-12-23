@@ -40,3 +40,15 @@ df["data_abertura_proposta"] = pd.to_datetime(df["data_abertura_proposta"])
 
 print(df.shape)
 print(df["modalidade_nome"].value_counts())
+destino = Path("data/silver/contratacoes.parquet")
+destino.parent.mkdir(parents=True, exist_ok=True)
+
+if destino.exists():
+    antigo = pd.read_parquet(destino)
+    df = pd.concat([antigo, df], ignore_index=True)
+
+df = df.sort_values("data_atualizacao")
+df = df.drop_duplicates(subset="numero_controle_pncp", keep="last")
+
+df.to_parquet(destino, index=False)
+print("salvo:", len(df))
